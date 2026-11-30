@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application' version '8.5.2'
+    id 'org.jetbrains.kotlin.android' version '1.9.24'
+}
+
+// Copia os arquivos .kt (da raiz ou da pasta src) para uma pasta de build,
+// assim o app compila não importa onde eles foram enviados.
+def genDir = file("$buildDir/generated/appsrc")
+tasks.register('copyAppSrc', Copy) {
+    from('App.kt', 'Hud.kt', 'Main.kt')
+    from('src') { include '*.kt' }
+    into genDir
+}
+
+android {
+    namespace 'com.vitor.timeline'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.vitor.timeline'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = [genDir]
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'copyAppSrc'
+}
